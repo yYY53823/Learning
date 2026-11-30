@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f2">
+  <title>拾词 · 单词背诵小站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="拾词首页">
+        <span class="brand-mark">拾</span>
+        <span><strong>拾词</strong><small>每天拾起一点进步</small></span>
+      </a>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="home"><span>⌂</span> 今日学习</button>
+        <button class="nav-item" data-page="review"><span>◎</span> 开始默写</button>
+        <button class="nav-item" data-page="words"><span>▤</span> 我的词库</button>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="tiny-label">记忆小贴士</span>
+        <p>在快要忘记时复习，记忆才会更牢。</p>
+        <div class="memory-dots"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="sidebar-foot">KEEP A LITTLE, GROW A LOT.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel"></p>
+          <h1 id="pageTitle">今天也要好好记单词</h1>
+        </div>
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="打开菜单">☰</button>
+        <button class="primary-button" id="quickAddButton"><span>＋</span> 录入单词</button>
+      </header>
+
+      <section class="page active" id="homePage">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="pill">今日复习计划</span>
+            <h2>把零碎时间，<br>变成稳稳记住的单词。</h2>
+            <p>系统会根据你的熟练度，优先安排需要复习的词。</p>
+            <button class="dark-button" id="heroStartButton">开始今日默写 <span>→</span></button>
+          </div>
+          <div class="hero-art">
+            <div class="sun"></div>
+            <div class="book"><span>A</span><span>词</span></div>
+            <div class="plant"><i></i><i></i><i></i></div>
+            <div class="spark spark-a">✦</div><div class="spark spark-b">✦</div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-icon green">◷</span><div><small>今日待复习</small><strong id="dueStat">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon yellow">◇</span><div><small>词库总量</small><strong id="totalStat">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon coral">!</span><div><small>不熟单词</small><strong id="unfamiliarStat">0</strong></div></article>
+          <article class="stat-card"><span class="stat-icon blue">✓</span><div><small>默写正确率</small><strong><span id="accuracyStat">0</span><em>%</em></strong></div></article>
+        </div>
+
+        <div class="home-bottom">
+          <article class="panel">
+            <div class="panel-head"><div><span class="tiny-label">QUICK START</span><h3>想怎么背？</h3></div></div>
+            <div class="quick-grid">
+              <button class="quick-card" data-mode="en-zh" data-pool="due"><span class="quick-symbol">EN</span><b>英译中</b><small>看英文，回忆中文释义</small></button>
+              <button class="quick-card" data-mode="zh-en" data-pool="due"><span class="quick-symbol">中</span><b>中译英</b><small>看中文，默写英文单词</small></button>
+              <button class="quick-card" data-mode="en-zh" data-pool="all"><span class="quick-symbol">↝</span><b>随机抽背</b><small>从整个词库随机挑战</small></button>
+              <button class="quick-card" data-mode="en-zh" data-pool="unfamiliar"><span class="quick-symbol">!</span><b>专攻生词</b><small>集中复习标记不熟的词</small></button>
+            </div>
+          </article>
+
+          <article class="panel progress-panel">
+            <div class="panel-head"><div><span class="tiny-label">MEMORY CURVE</span><h3>你的记忆节奏</h3></div></div>
+            <div class="curve">
+              <svg viewBox="0 0 420 130" preserveAspectRatio="none" aria-hidden="true">
+                <path class="curve-fill" d="M0,28 C70,45 80,95 135,96 C190,96 185,55 235,66 C300,81 292,110 345,102 C375,97 390,82 420,80 L420,130 L0,130 Z"></path>
+                <path class="curve-line" d="M0,28 C70,45 80,95 135,96 C190,96 185,55 235,66 C300,81 292,110 345,102 C375,97 390,82 420,80"></path>
+              </svg>
+              <div class="curve-labels"><span>初学</span><span>1天</span><span>2天</span><span>4天</span><span>7天+</span></div>
+            </div>
+            <p class="curve-note"><span>✦</span> 答错的词会在 10 分钟后再次出现，连续答对会逐步延长复习间隔。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="reviewPage">
+        <div class="review-layout">
+          <article class="review-card">
+            <div class="review-toolbar">
+              <div class="segmented" id="modeSwitch">
+                <button class="active" data-mode="en-zh">英 → 中</button>
+                <button data-mode="zh-en">中 → 英</button>
+              </div>
+              <select id="poolSelect" aria-label="抽背范围"><option value="due">今日计划</option><option value="all">随机抽背</option><option value="unfamiliar">只看生词</option></select>
+            </div>
+            <div class="review-stage" id="reviewStage">
+              <span class="review-kicker">请回忆它的含义</span>
+              <h2 id="reviewPrompt">准备好了吗？</h2>
+              <p id="wordNote"></p>
+              <div class="answer-box hidden" id="answerBox"><small>答案</small><strong id="reviewAnswer"></strong></div>
+              <div class="review-actions" id="reviewActions">
+                <button class="dark-button" id="showAnswerButton">显示答案</button>
+              </div>
+            </div>
+          </article>
+          <aside class="review-side panel">
+            <span class="tiny-label">HOW IT WORKS</span><h3>记得更牢的小诀窍</h3>
+            <ol><li><i>1</i><span><b>先认真回忆</b><small>不要急着看答案，给大脑一点检索时间。</small></span></li><li><i>2</i><span><b>诚实判断</b><small>答错并不可怕，它会帮你安排更及时的复习。</small></span></li><li><i>3</i><span><b>坚持短时高频</b><small>每天 10 分钟，比考前突击更有效。</small></span></li></ol>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page" id="wordsPage">
+        <article class="panel library-panel">
+          <div class="library-head"><div><span class="tiny-label">MY VOCABULARY</span><h3>我的词库</h3></div><div class="library-tools"><label class="search">⌕<input id="searchInput" placeholder="搜索单词或释义"></label><label class="check-label"><input type="checkbox" id="unfamiliarOnly"> 只看不熟</label></div></div>
+          <div class="word-table-wrap"><table class="word-table"><thead><tr><th>单词</th><th>中文释义</th><th>熟练度</th><th>记忆状态</th><th></th></tr></thead><tbody id="wordTableBody"></tbody></table></div>
+          <div class="empty-state hidden" id="emptyLibrary"><span>✦</span><h3>词库还是空的</h3><p>先录入第一个想记住的单词吧。</p><button class="primary-button" data-open-add>录入单词</button></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="wordModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModalButton" aria-label="关闭">×</button>
+      <span class="tiny-label">ADD A NEW WORD</span><h2 id="modalTitle">把新单词收进口袋</h2><p>写下它，也就迈出了记住它的第一步。</p>
+      <form id="wordForm">
+        <label>英文单词<input id="englishInput" autocomplete="off" placeholder="例如：serendipity" required></label>
+        <label>中文释义<input id="chineseInput" autocomplete="off" placeholder="例如：意外发现美好事物的运气" required></label>
+        <label>例句 / 备注（选填）<textarea id="noteInput" rows="3" placeholder="写一句帮助记忆的话……"></textarea></label>
+        <div class="form-error" id="formError"></div>
+        <button class="dark-button full" type="submit">保存到词库 <span>→</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
