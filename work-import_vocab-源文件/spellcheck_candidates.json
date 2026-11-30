@@ -1,0 +1,155 @@
+[
+  {
+    "word": "aluminium",
+    "suggestion": "aluminum",
+    "candidates": [
+      "aluminum"
+    ],
+    "chinese": "·铝adj.铝的"
+  },
+  {
+    "word": "analyse",
+    "suggestion": "analyze",
+    "candidates": [
+      "analyses",
+      "analyst",
+      "analyze"
+    ],
+    "chinese": "分析；分解；细察"
+  },
+  {
+    "word": "centre",
+    "suggestion": "center",
+    "candidates": [
+      "centare",
+      "center",
+      "centra"
+    ],
+    "chinese": "n.中心中央中心区v.集中"
+  },
+  {
+    "word": "cheque",
+    "suggestion": "cheese",
+    "candidates": [
+      "calque",
+      "casque",
+      "cheese",
+      "cheju",
+      "cherie",
+      "cherub",
+      "cinque",
+      "cirque",
+      "claque",
+      "clique"
+    ],
+    "chinese": "n.支票"
+  },
+  {
+    "word": "defence",
+    "suggestion": "defense",
+    "candidates": [
+      "defense"
+    ],
+    "chinese": "n.防御；防卫；答辩；防卫设备"
+  },
+  {
+    "word": "dishonour",
+    "suggestion": "dishonor",
+    "candidates": [
+      "dishonor"
+    ],
+    "chinese": "·耻辱，丢脸；拒付v.使丢脸；不履行（诺言等）；不尊重，拒 ，拒绝承兑；（古）强奸"
+  },
+  {
+    "word": "gaol",
+    "suggestion": "goal",
+    "candidates": [
+      "aol",
+      "gael",
+      "gail",
+      "gal",
+      "gall",
+      "gao",
+      "gaul",
+      "goal"
+    ],
+    "chinese": "·监狱，监禁（同jail)v.把“““投入监狱，监禁（同jail)n. （美、印）高娅乐（人名）"
+  },
+  {
+    "word": "gramme",
+    "suggestion": "grammy",
+    "candidates": [
+      "grammy"
+    ],
+    "chinese": "n.克n.(Gramme)人名；（法）格拉姆"
+  },
+  {
+    "word": "harbour",
+    "suggestion": "harbor",
+    "candidates": [
+      "barbour",
+      "harbor"
+    ],
+    "chinese": "n.(=harbor)海港"
+  },
+  {
+    "word": "humour",
+    "suggestion": "humor",
+    "candidates": [
+      "humor"
+    ],
+    "chinese": "·幽默（等于humor）；诙谐vt.迁就；使满足"
+  },
+  {
+    "word": "metre",
+    "suggestion": "mere",
+    "candidates": [
+      "mere",
+      "mete",
+      "meter",
+      "metro"
+    ],
+    "chinese": "n.米；公尺；韵律n.(Metre)人名；（英）米特"
+  },
+  {
+    "word": "millimetre",
+    "suggestion": "millimeter",
+    "candidates": [
+      "millimeter"
+    ],
+    "chinese": "毫米；千分之一米"
+  },
+  {
+    "word": "neighbour",
+    "suggestion": "neighbor",
+    "candidates": [
+      "neighbor"
+    ],
+    "chinese": "n.邻居；同胞；仁慈的人vt.邻接vi.住在邻近；毗邻；友善，和睦 adj.邻居的；邻近的"
+  },
+  {
+    "word": "odour",
+    "suggestion": "odor",
+    "candidates": [
+      "dour",
+      "odor"
+    ],
+    "chinese": "n.气味；声誉"
+  },
+  {
+    "word": "offence",
+    "suggestion": "offense",
+    "candidates": [
+      "offense"
+    ],
+    "chinese": "·犯罪；违反；过错；攻击"
+  },
+  {
+    "word": "vapour",
+    "suggestion": "vapor",
+    "candidates": [
+      "vapor"
+    ],
+    "chinese": "n.蒸汽，烟雾vi.自我吹嘘"
+  }
+]

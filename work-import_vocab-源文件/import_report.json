@@ -1,0 +1,15 @@
+{
+  "prepared": 2960,
+  "site_before": 58,
+  "already_present": 29,
+  "created": 2931,
+  "conflicts": 0,
+  "failed": [],
+  "site_after": 2989,
+  "stats": {
+    "accuracy": 100,
+    "due": 2989,
+    "total": 2989,
+    "unfamiliar": 0
+  }
+}
