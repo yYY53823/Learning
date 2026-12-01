@@ -42,7 +42,7 @@
           <h1 id="pageTitle">今天也要好好记单词</h1>
         </div>
         <button class="icon-button mobile-menu" id="menuButton" aria-label="打开菜单">☰</button>
-        <button class="primary-button" id="quickAddButton"><span>＋</span> 录入单词</button>
+        <button class="primary-button" id="quickAddButton" aria-label="录入单词" title="录入单词"><span aria-hidden="true">＋</span><span class="button-label">录入单词</span></button>
       </header>
 
       <section class="page active" id="homePage">
@@ -62,18 +62,20 @@
         </div>
 
         <div class="stat-grid">
-          <article class="stat-card"><span class="stat-icon green">◷</span><div><small>今日待复习</small><strong id="dueStat">0</strong></div></article>
-          <article class="stat-card"><span class="stat-icon yellow">◇</span><div><small>词库总量</small><strong id="totalStat">0</strong></div></article>
-          <article class="stat-card"><span class="stat-icon coral">!</span><div><small>不熟单词</small><strong id="unfamiliarStat">0</strong></div></article>
-          <article class="stat-card"><span class="stat-icon blue">✓</span><div><small>默写正确率</small><strong><span id="accuracyStat">0</span><em>%</em></strong></div></article>
+          <article class="stat-card"><span class="stat-icon green">◷</span><div><small>今日待复习</small><strong id="dueStat">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon yellow">◇</span><div><small>词库总量</small><strong id="totalStat">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon coral">!</span><div><small>不熟单词</small><strong id="unfamiliarStat">—</strong></div></article>
+          <article class="stat-card"><span class="stat-icon blue">✓</span><div><small>默写正确率</small><strong><span id="accuracyStat">—</span><em id="accuracyUnit" class="hidden">%</em></strong></div></article>
         </div>
+
+        <p id="statStatus" class="form-error" role="status">统计尚未加载。</p>
 
         <div class="home-bottom">
           <article class="panel">
             <div class="panel-head"><div><span class="tiny-label">QUICK START</span><h3>想怎么背？</h3></div></div>
             <div class="quick-grid">
               <button class="quick-card" data-mode="en-zh" data-pool="due"><span class="quick-symbol">EN</span><b>英译中</b><small>看英文，回忆中文释义</small></button>
-              <button class="quick-card" data-mode="zh-en" data-pool="due"><span class="quick-symbol">中</span><b>中译英</b><small>看中文，默写英文单词</small></button>
+              <button class="quick-card" data-mode="spell" data-pool="due"><span class="quick-symbol">ABC</span><b>拼写单词</b><small>看中文，键盘输入英文</small></button>
               <button class="quick-card" data-mode="en-zh" data-pool="all"><span class="quick-symbol">↝</span><b>随机抽背</b><small>从整个词库随机挑战</small></button>
               <button class="quick-card" data-mode="en-zh" data-pool="unfamiliar"><span class="quick-symbol">!</span><b>专攻生词</b><small>集中复习标记不熟的词</small></button>
             </div>
@@ -100,6 +102,7 @@
               <div class="segmented" id="modeSwitch">
                 <button class="active" data-mode="en-zh">英 → 中</button>
                 <button data-mode="zh-en">中 → 英</button>
+                <button data-mode="spell">拼写</button>
               </div>
               <select id="poolSelect" aria-label="抽背范围"><option value="due">今日计划</option><option value="all">随机抽背</option><option value="unfamiliar">只看生词</option></select>
             </div>
@@ -123,7 +126,8 @@
       <section class="page" id="wordsPage">
         <article class="panel library-panel">
           <div class="library-head"><div><span class="tiny-label">MY VOCABULARY</span><h3>我的词库</h3></div><div class="library-tools"><label class="search">⌕<input id="searchInput" placeholder="搜索单词或释义"></label><label class="check-label"><input type="checkbox" id="unfamiliarOnly"> 只看不熟</label></div></div>
-          <div class="word-table-wrap"><table class="word-table"><thead><tr><th>单词</th><th>中文释义</th><th>熟练度</th><th>记忆状态</th><th></th></tr></thead><tbody id="wordTableBody"></tbody></table></div>
+          <p id="libraryStatus" class="form-error hidden" role="status"></p>
+          <div class="word-table-wrap hidden"><table class="word-table"><thead><tr><th>单词</th><th>中文释义</th><th>熟练度</th><th>记忆状态</th><th></th></tr></thead><tbody id="wordTableBody"></tbody></table></div>
           <div class="empty-state hidden" id="emptyLibrary"><span>✦</span><h3>词库还是空的</h3><p>先录入第一个想记住的单词吧。</p><button class="primary-button" data-open-add>录入单词</button></div>
         </article>
       </section>
@@ -145,6 +149,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js', v=app_js_version) }}"></script>
 </body>
 </html>

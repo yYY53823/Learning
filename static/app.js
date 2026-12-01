@@ -1,4 +1,4 @@
-const state = { page: 'home', mode: 'en-zh', pool: 'due', currentWord: null };
+const state = { page: 'home', mode: 'en-zh', pool: 'due', currentWord: null, spellingSubmitted: false };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -7,9 +7,11 @@ const api = async (url, options = {}) => {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || '请求失败');
-  return data;
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error || `请求失败（HTTP ${response.status}）`);
+  }
+  return response.json();
 };
 
 function toast(message) {
@@ -33,15 +35,39 @@ function navigate(page) {
 }
 
 async function loadStats() {
-  const stats = await api('/api/stats');
-  $('#dueStat').textContent = stats.due; $('#totalStat').textContent = stats.total;
-  $('#unfamiliarStat').textContent = stats.unfamiliar; $('#accuracyStat').textContent = stats.accuracy;
+  const values = { due: '#dueStat', total: '#totalStat', unfamiliar: '#unfamiliarStat', accuracy: '#accuracyStat' };
+  const status = $('#statStatus');
+  try {
+    const stats = await api('/api/stats');
+    if (!Object.keys(values).every(key => Number.isInteger(stats?.[key]))) {
+      throw new Error('统计响应无效');
+    }
+    Object.entries(values).forEach(([key, selector]) => { $(selector).textContent = stats[key]; });
+    $('#accuracyUnit').classList.remove('hidden');
+    status.classList.add('hidden');
+  } catch (error) {
+    Object.values(values).forEach(selector => { $(selector).textContent = '—'; });
+    $('#accuracyUnit').classList.add('hidden');
+    status.textContent = `统计暂时无法加载：${error.message}。请刷新重试。`;
+    status.classList.remove('hidden');
+  }
 }
 
 async function loadWords() {
   const query = encodeURIComponent($('#searchInput').value.trim());
   const unfamiliar = $('#unfamiliarOnly').checked ? '&unfamiliar=1' : '';
-  const words = await api(`/api/words?q=${query}${unfamiliar}`);
+  const status = $('#libraryStatus');
+  let words;
+  try {
+    words = await api(`/api/words?q=${query}${unfamiliar}`);
+    if (!Array.isArray(words)) throw new Error('词库响应无效');
+  } catch (error) {
+    $('#emptyLibrary').classList.add('hidden');
+    status.textContent = `词库暂时无法加载：${error.message}。请重试。`;
+    status.classList.remove('hidden');
+    return;
+  }
+  status.classList.add('hidden');
   const body = $('#wordTableBody');
   body.innerHTML = words.map(word => `
     <tr>
@@ -67,25 +93,123 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#39;', '"':'&quot;' }[char]));
 }
 
+let reviewRequest = 0;
 async function loadReview() {
-  const result = await api(`/api/review/next?mode=${state.mode}&pool=${state.pool}`);
-  state.currentWord = result.word;
+  const request = ++reviewRequest;
+  state.currentWord = null;
+  state.spellingSubmitted = false;
   $('#answerBox').classList.add('hidden');
+  $('#reviewActions').replaceChildren();
+  $('#reviewPrompt').textContent = '正在加载题目…';
+  $('#wordNote').textContent = '';
+  let result;
+  try {
+    result = await api(`/api/review/next?mode=${state.mode}&pool=${state.pool}`);
+    if (!result || !('word' in result)) throw new Error('题目响应无效');
+  } catch (error) {
+    if (request !== reviewRequest) return;
+    $('#reviewPrompt').textContent = '暂时无法加载题目';
+    $('#wordNote').textContent = error.message;
+    $('#reviewActions').innerHTML = '<button class="dark-button" id="retryReview">重试</button>';
+    $('#retryReview').onclick = loadReview;
+    return;
+  }
+  if (request !== reviewRequest) return;
+  state.currentWord = result.word;
   if (!result.word) {
     $('#reviewPrompt').textContent = '这里还没有单词'; $('#wordNote').textContent = '先录入几个单词再开始吧。';
     $('#reviewActions').innerHTML = '<button class="dark-button" data-open-add>录入单词</button>'; bindOpenAdd(); return;
   }
+  $('.review-kicker').textContent = state.mode === 'spell' ? '根据释义拼出英文单词' : state.mode === 'en-zh' ? '请回忆它的含义' : '请回忆对应的英文';
   $('#reviewPrompt').textContent = result.word.prompt;
-  $('#wordNote').textContent = result.word.note || (state.mode === 'en-zh' ? '想一想它的中文释义' : '请在心里拼写这个单词');
+  $('#wordNote').textContent = result.word.note || (state.mode === 'en-zh' ? '想一想它的中文释义' : state.mode === 'spell' ? '输入完整单词，按回车提交' : '请在心里拼写这个单词');
   $('#reviewAnswer').textContent = state.mode === 'en-zh' ? result.word.chinese : result.word.english;
+  if (state.mode === 'spell') {
+    renderSpellingForm();
+    return;
+  }
   $('#reviewActions').innerHTML = '<button class="dark-button" id="showAnswerButton">显示答案</button>';
   $('#showAnswerButton').addEventListener('click', revealAnswer);
+}
+
+function renderSpellingForm() {
+  $('#reviewActions').innerHTML = `
+    <div class="spelling-area">
+      <form class="spelling-form" id="spellingForm">
+        <div class="spelling-input-wrap">
+          <input class="spelling-input" id="spellingInput" aria-label="输入英文单词" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="在这里拼写英文单词" required>
+          <button class="dark-button" id="spellingSubmit" type="submit">提交</button>
+        </div>
+      </form>
+      <div class="spelling-feedback hidden" id="spellingFeedback" role="status" aria-live="polite">
+        <strong id="spellingResult"></strong>
+        <p><span id="spellingAnswerLabel"></span><b id="spellingAnswer"></b></p>
+      </div>
+    </div>`;
+  $('#spellingForm').addEventListener('submit', submitSpelling);
+  setTimeout(() => $('#spellingInput')?.focus(), 0);
+}
+
+function normalizeSpelling(value) {
+  return value.normalize('NFKC').trim().toLocaleLowerCase('en-US');
+}
+
+async function submitSpelling(event) {
+  event.preventDefault();
+  if (!state.currentWord) return;
+  if (state.spellingSubmitted) {
+    await loadReview();
+    return;
+  }
+
+  const request = reviewRequest;
+  const word = state.currentWord;
+  const input = $('#spellingInput');
+  const entered = input.value.trim();
+  if (!entered) {
+    input.focus();
+    return;
+  }
+
+  const correct = normalizeSpelling(entered) === normalizeSpelling(word.english);
+  state.spellingSubmitted = true;
+  input.readOnly = true;
+  $('#spellingSubmit').disabled = true;
+
+  try {
+    await recordReview(correct);
+  } catch (error) {
+    if (request !== reviewRequest) return;
+    state.spellingSubmitted = false;
+    input.readOnly = false;
+    $('#spellingSubmit').disabled = false;
+    toast(error.message);
+    input.focus();
+    return;
+  }
+
+  if (request !== reviewRequest) return;
+  input.classList.add(correct ? 'correct' : 'wrong');
+  const feedback = $('#spellingFeedback');
+  feedback.classList.add(correct ? 'correct' : 'wrong');
+  feedback.classList.remove('hidden');
+  $('#spellingResult').textContent = correct ? '拼写正确' : '再记一次，很快就会熟悉';
+  $('#spellingAnswerLabel').textContent = correct ? '你的答案' : '正确拼写';
+  $('#spellingAnswer').textContent = correct ? entered : word.english;
+  const submitButton = $('#spellingSubmit');
+  submitButton.textContent = '下一词';
+  submitButton.disabled = false;
+  submitButton.focus();
+  toast(correct ? '拼写正确，复习间隔已延长' : '已加入不熟单，10 分钟后再练');
 }
 
 function revealAnswer() {
   if (!state.currentWord) return;
   $('#answerBox').classList.remove('hidden');
-  $('#reviewActions').innerHTML = '<button class="wrong-button" data-result="wrong">没记住</button><button class="ghost-button" data-mark>标记不熟</button><button class="correct-button" data-result="correct">答对了</button>';
+  $('#reviewActions').innerHTML = `
+    <button class="wrong-button" data-result="wrong">没记住</button>
+    <button class="ghost-button" data-mark>标记不熟</button>
+    <button class="correct-button" data-result="correct">答对了</button>`;
   $('[data-result="wrong"]').onclick = () => rate(false);
   $('[data-result="correct"]').onclick = () => rate(true);
   $('[data-mark]').onclick = async () => {
@@ -95,9 +219,14 @@ function revealAnswer() {
 }
 
 async function rate(correct) {
-  await api(`/api/review/${state.currentWord.id}`, { method: 'POST', body: JSON.stringify({ correct }) });
+  await recordReview(correct);
   toast(correct ? '答对啦，复习间隔已延长' : '没关系，10 分钟后再见它');
-  await Promise.all([loadReview(), loadStats()]);
+  await loadReview();
+}
+
+async function recordReview(correct) {
+  await api(`/api/review/${state.currentWord.id}`, { method: 'POST', body: JSON.stringify({ correct }) });
+  await loadStats();
 }
 
 function openModal() { $('#wordModal').classList.remove('hidden'); setTimeout(() => $('#englishInput').focus(), 50); }
@@ -133,4 +262,4 @@ $('#unfamiliarOnly').onchange = loadWords;
 
 const date = new Intl.DateTimeFormat('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
 $('#todayLabel').textContent = date;
-loadStats().catch(() => toast('数据加载失败，请刷新重试'));
+loadStats();
